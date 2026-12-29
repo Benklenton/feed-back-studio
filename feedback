@@ -1,0 +1,654 @@
+<!-- ... existing code ... -->
+        .board-3d.board-tongue-top {
+          border-radius: 12px 12px 3px 3px;
+          border-color: rgba(244, 63, 94, 0.88);
+        }
+        .board-3d.board-gable {
+          border-radius: 26px 26px 2px 2px / 22px 22px 2px 2px;
+          border-color: rgba(56, 189, 248, 0.9);
+        }
+        .board-3d.board-heart {
+          border-radius: 46% 46% 18% 18% / 36% 36% 12% 12%;
+          border-color: rgba(244, 63, 94, 0.92);
+        }
+        .board-3d.board-tablock {
+          border-radius: 4px 14px 14px 4px;
+          border-color: rgba(245, 158, 11, 0.92);
+        }
+        .board-3d.board-edge {
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        }
+<!-- ... existing code ... -->
+          <div class="acc-inner">
+            <div class="px-4 pb-4 pt-2 border-t border-cad-hairline space-y-3.5">
+              <!-- Category Filter Pills -->
+              <div id="box-cat-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="تصنيف القوالب">
+                <button type="button" data-cat="all" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-cad-accent text-zinc-950">الكل (18)</button>
+                <button type="button" data-cat="tuck" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-cad-input text-cad-secondary hover:text-cad-text border border-cad-border">ألسنة وقفل</button>
+                <button type="button" data-cat="locks" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-cad-input text-cad-secondary hover:text-cad-text border border-cad-border">أقفال وتعشيق</button>
+                <button type="button" data-cat="mailers" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-cad-input text-cad-secondary hover:text-cad-text border border-cad-border">شحن وعرض</button>
+                <button type="button" data-cat="specialty" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-cad-input text-cad-secondary hover:text-cad-text border border-cad-border">أشكال وهدايا</button>
+              </div>
+
+              <div id="box-types-grid" class="grid grid-cols-2 gap-2.5 max-h-[270px] overflow-y-auto pl-1"></div>
+              <p id="box-desc" class="text-xs text-cad-secondary bg-cad-input/90 rounded-lg p-3 border border-cad-hairline leading-relaxed"></p>
+<!-- ... existing code ... -->
+      const BOX_TEMPLATES = [
+        {
+          id: 'rte',
+          code: 'RTE',
+          cat: 'tuck',
+          title: 'لسان عكسي (Reverse Tuck)',
+          desc: 'علبة تجميل ودواء قياسية: اللسان العلوي يطوى للخلف والسفلي للأمام مع ألسنة غبار مشطوفة.',
+          icon: `<rect x="6" y="10" width="24" height="16" stroke="#ff6a00"/><line x1="12" y1="10" x2="12" y2="26" stroke="#38bdf8" stroke-dasharray="2 1"/><line x1="24" y1="10" x2="24" y2="26" stroke="#38bdf8" stroke-dasharray="2 1"/><path d="M12 10V5h12v5" stroke="#f43f5e"/><path d="M6 26v5h6v-5" stroke="#f43f5e"/>`
+        },
+        {
+          id: 'ste',
+          code: 'STE',
+          cat: 'tuck',
+          title: 'لسان مستقيم (Straight Tuck)',
+          desc: 'كلا اللسانين العلوي والسفلي ينبثقان من نفس الواجهة الخلفية لتبقى الواجهة الأمامية نظيفة.',
+          icon: `<rect x="6" y="10" width="24" height="16" stroke="#ff6a00"/><line x1="12" y1="10" x2="12" y2="26" stroke="#38bdf8" stroke-dasharray="2 1"/><line x1="24" y1="10" x2="24" y2="26" stroke="#38bdf8" stroke-dasharray="2 1"/><path d="M12 10V5h12v5M12 26v5h12v-5" stroke="#f43f5e"/>`
+        },
+        {
+          id: 'auto-lock',
+          code: '0713',
+          cat: 'locks',
+          title: 'قفل أوتوماتيكي (Auto-Lock)',
+          desc: 'قاعدة قفل ذاتي بخطوط طي 45° تفتح وتتعاشق تلقائياً للأوزان الثقيلة مع لسان علوي.',
+          icon: `<rect x="6" y="9" width="24" height="15" stroke="#ff6a00"/><path d="M6 24l6 6 6-6 6 6 6-6" stroke="#f43f5e"/><line x1="9" y1="24" x2="12" y2="29" stroke="#38bdf8" stroke-dasharray="2 1"/><line x1="21" y1="24" x2="24" y2="29" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'snap-lock',
+          code: '1-2-3',
+          cat: 'locks',
+          title: 'قفل متشابك يدوي (Snap-Lock)',
+          desc: 'قاعدة 1-2-3 يدوية متشابكة تعشق بدون لصق قاعدة مع لسان غلق سفلي وفتحة تثبيت.',
+          icon: `<rect x="6" y="9" width="24" height="15" stroke="#ff6a00"/><path d="M6 24h24v6H18v-3h-6v3H6z" stroke="#f43f5e"/><line x1="12" y1="24" x2="24" y2="24" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'mailer',
+          code: '0427',
+          cat: 'mailers',
+          title: 'علبة شحن وميلر (Mailer)',
+          desc: 'تصميم FEFCO 0427 للشحن: جدران جانبية مزدوجة، غطاء قلاب مفصلي، وألسنة قفل أمامية.',
+          icon: `<rect x="10" y="10" width="16" height="16" stroke="#ff6a00"/><rect x="4" y="12" width="6" height="12" stroke="#f43f5e"/><rect x="26" y="12" width="6" height="12" stroke="#f43f5e"/><path d="M10 10V5h16v5M10 26v5h16v-5" stroke="#38bdf8"/>`
+        },
+        {
+          id: 'sleeve-tray',
+          code: 'SLIDE',
+          cat: 'mailers',
+          title: 'درج وكم خارجي (Sleeve & Tray)',
+          desc: 'غلاف خارجي (Sleeve) مع درج داخلي (Inner Tray) ينزلق ويطوى بشكل متزامن.',
+          icon: `<rect x="4" y="11" width="12" height="14" stroke="#ff6a00"/><rect x="20" y="12" width="12" height="12" stroke="#38bdf8" stroke-dasharray="2 1"/><rect x="23" y="15" width="6" height="6" stroke="#f43f5e"/>`
+        },
+        {
+          id: 'pillow',
+          code: 'PILLOW',
+          cat: 'specialty',
+          title: 'علبة مخدة مقوسة (Pillow Box)',
+          desc: 'أقواس نهائية مقوسة تنغلق بانسيابية مع ثلمة فتح (Thumb Notch) للهدايا والإكسسوارات.',
+          icon: `<path d="M10 6c6 4 10 4 16 0v24c-6-4-10-4-16 0Z" stroke="#f43f5e"/><path d="M10 6c6-4 10-4 16 0M10 30c6 4 10 4 16 0" stroke="#38bdf8" stroke-dasharray="2 1"/><line x1="18" y1="7" x2="18" y2="29" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'two-piece',
+          code: 'RIGID',
+          cat: 'mailers',
+          title: 'غطاء وقاعدة منفصلان (Two-Piece)',
+          desc: 'قاعدة وغطاء تلسكوبي محسوبان مع سماكة الورق والخلوص لتركيب محكم.',
+          icon: `<rect x="5" y="16" width="12" height="12" stroke="#f43f5e"/><rect x="19" y="8" width="12" height="12" stroke="#34d399"/>`
+        },
+        {
+          id: 'lock-bottom-tuck',
+          code: 'LBT',
+          cat: 'locks',
+          title: 'قفل سفلي ولسان علوي (Lock-Bottom Tuck Top)',
+          desc: 'قاعدة قفل ذاتي قوية أسفل العلبة مع لسان إدخال علوي سهل الفتح والإغلاق المتكرر.',
+          icon: `<rect x="6" y="9" width="24" height="14" stroke="#ff6a00"/><path d="M12 9V4h12v5" stroke="#f43f5e"/><path d="M6 23l6 7h12l6-7" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'double-wall-tuck',
+          code: 'DWT',
+          cat: 'tuck',
+          title: 'جدار مزدوج ولسان إدخال (Double-Wall Tuck)',
+          desc: 'جدران جانبية مطوية للداخل لتعزيز مقاومة الصدمات والضغط الرأسي مع لسان قفل علوي.',
+          icon: `<rect x="7" y="10" width="22" height="16" stroke="#ff6a00"/><rect x="10" y="12" width="16" height="12" stroke="#38bdf8" stroke-dasharray="2 1"/><path d="M12 10V5h12v5" stroke="#f43f5e"/>`
+        },
+        {
+          id: 'display-lid',
+          code: '0421',
+          cat: 'mailers',
+          title: 'علبة عرض بغطاء قلاب (Display Lid 0421)',
+          desc: 'علبة عرض تفتح بغطاء مفصلي خلفي وأجنحة جانبية مائلة لعرض المنتجات بوضوح في نقاط البيع.',
+          icon: `<rect x="7" y="13" width="22" height="13" stroke="#ff6a00"/><path d="M7 13L12 5h12l5 8" stroke="#34d399"/><line x1="7" y1="13" x2="29" y2="13" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'trapezoid',
+          code: 'TAPER',
+          cat: 'specialty',
+          title: 'علبة مخروطية / شبه منحرفة (Tapered Box)',
+          desc: 'جوانب مائلة بزاوية هندسية تمنح العلبة حضوراً بصرياً مميزاً مع قاعدة وغطاء متناسقين.',
+          icon: `<polygon points="9,8 27,8 31,28 5,28" stroke="#ff6a00"/><line x1="5" y1="28" x2="31" y2="28" stroke="#f43f5e"/><line x1="9" y1="8" x2="27" y2="8" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'gable-handle',
+          code: 'GABLE',
+          cat: 'specialty',
+          title: 'علبة بمقبض هرمي (Gable Handle)',
+          desc: 'قمة هرمية مقوسة بمقبض مدمج للحمل المباشر دون الحاجة لمقبض إضافي مع قفل سفلي متين.',
+          icon: `<path d="M6 15L18 5l12 10v13H6z" stroke="#ff6a00"/><path d="M14 9h8" stroke="#f43f5e" stroke-width="2.2"/><line x1="6" y1="15" x2="30" y2="15" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'hexagonal',
+          code: 'HEX-6',
+          cat: 'specialty',
+          title: 'علبة سداسية الأضلاع (Hexagonal Box)',
+          desc: 'مقطع سداسي منتظم (6 أضلاع) بألسنة غطاء متداخلة لتغليف فاخر ومتميز.',
+          icon: `<polygon points="18,4 29,10 29,26 18,32 7,26 7,10" stroke="#ff6a00"/><circle cx="18" cy="18" r="5" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'octagonal',
+          code: 'OCT-8',
+          cat: 'specialty',
+          title: 'علبة مثمنة الأضلاع (Octagonal Box)',
+          desc: 'مقطع مثمن (8 أضلاع) عالي الصلابة مع ألسنة طي متوازنة للعلب الفاخرة والمنتجات الخاصة.',
+          icon: `<polygon points="13,5 23,5 30,12 30,24 23,31 13,31 6,24 6,12" stroke="#ff6a00"/><rect x="12" y="12" width="12" height="12" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'triangular',
+          code: 'TRI-3',
+          cat: 'specialty',
+          title: 'علبة مثلثة / هرمية (Triangular Prism)',
+          desc: 'مقطع ثلاثي الأضلاع مثالي للقطع الطولية والهدايا ذات الطابع الهندسي الحديث.',
+          icon: `<polygon points="18,5 31,28 5,28" stroke="#ff6a00"/><line x1="18" y1="5" x2="18" y2="28" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'heart-gift',
+          code: 'GIFT',
+          cat: 'specialty',
+          title: 'علبة هدايا بتصميم خاص (Notched Flap)',
+          desc: 'قمة منحنية بتقويس هدايا مميز وثلمة سحب أمامية مع ألسنة غلق محكمة.',
+          icon: `<path d="M18 11c-3-5-11-5-12 2-1 6 6 11 12 17 6-6 13-11 12-17-1-7-9-7-12-2z" stroke="#f43f5e"/><line x1="7" y1="27" x2="29" y2="27" stroke="#38bdf8" stroke-dasharray="2 1"/>`
+        },
+        {
+          id: 'slide-tab-tuck',
+          code: 'TAB-LK',
+          cat: 'locks',
+          title: 'علبة بلسان سحب وقفل جانبي (Slide-Tab Tuck)',
+          desc: 'لسان سحب وقفل جانبي (Tab-Lock) يؤمّن الغطاء بإحكام ضد الفتح العرضي أثناء النقل.',
+          icon: `<rect x="6" y="9" width="22" height="17" stroke="#ff6a00"/><path d="M28 13h4v10h-4" stroke="#f59e0b"/><path d="M12 9V5h12v4" stroke="#f43f5e"/>`
+        },
+      ];
+<!-- ... existing code ... -->
+      const state = {
+        unit: 'mm',
+        L: 180,
+        W: 120,
+        H: 85,
+        boxCat: 'all',
+        boxType: 'rte',
+        foldDir: 'inward', // 'inward' | 'outward'
+<!-- ... existing code ... -->
+        document.querySelectorAll('.box-card-btn').forEach((btn) => {
+          const active = btn.dataset.box === state.boxType;
+          btn.classList.toggle('border-cad-accent', active);
+          btn.classList.toggle('bg-cad-accentSoft', active);
+          btn.classList.toggle('text-cad-text', active);
+          btn.classList.toggle('border-cad-border', !active);
+          btn.classList.toggle('bg-cad-input/80', !active);
+          btn.classList.toggle('text-cad-secondary', !active);
+        });
+        syncFoldDirectionControls();
+      }
+
+      function buildBoxCardsGrid() {
+        const gridEl = $('box-types-grid');
+        if (!gridEl) return;
+        gridEl.innerHTML = '';
+        const list = state.boxCat === 'all'
+          ? BOX_TEMPLATES
+          : BOX_TEMPLATES.filter((t) => t.cat === state.boxCat);
+
+        list.forEach((tpl) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.box = tpl.id;
+          btn.className = 'box-card-btn text-right p-2.5 rounded-lg border transition flex items-center gap-2.5';
+          btn.innerHTML = `
+            <svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0 bg-cad-base rounded-md p-1 border border-cad-hairline" fill="none" stroke-width="1.8">${tpl.icon}</svg>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${tpl.title.split('(')[0]}</div>
+              <div class="text-[10px] font-mono text-cad-muted mt-0.5">${tpl.code}</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            state.boxType = tpl.id;
+            syncBoxCards();
+            renderAll();
+          });
+          gridEl.appendChild(btn);
+        });
+        syncBoxCards();
+      }
+<!-- ... existing code ... -->
+          dims.push({ x1: bx, y1: by + W + H, x2: bx + L, y2: by + W + H, label: `L: ${fmtVal(L)}`, off: 20 });
+          minX = 0; maxX = lx + lL + lH; minY = 0; maxY = Math.max(by + W + H, ly + lW + lH);
+        } else if (state.boxType === 'lock-bottom-tuck') {
+          const x0 = 0, x1 = G, x2 = x1 + L, x3 = x2 + W, x4 = x3 + L, x5 = x4 + W;
+          const topY = W + tuckH * 0.5;
+          const botY = topY + H;
+          const crashH = W * 0.62;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          cut.push(`M ${x1} ${topY} L ${x0} ${topY + 4} V ${botY - 4} L ${x1} ${botY}`);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+          line(crease, x1, topY, x5, topY);
+          line(crease, x1, botY, x5, botY);
+          line(cut, x5, topY, x5, botY);
+
+          cut.push(dustPath(x2, topY, W, dustH, -1));
+          cut.push(dustPath(x4, topY, W, dustH, -1));
+          line(cut, x3, topY, x3, topY - W);
+          line(cut, x4, topY, x4, topY - W);
+          line(crease, x3, topY - W, x4, topY - W);
+          cut.push(tuckPath(x3, topY - W, L, tuckH * 0.68, -1));
+          line(cut, x1, topY, x2, topY);
+
+          cut.push(`M ${x1} ${botY} L ${x1 + 3} ${botY + crashH} H ${x2 - 3} L ${x2} ${botY}`);
+          cut.push(`M ${x2} ${botY} L ${x2 + 6} ${botY + crashH * 0.78} H ${x3 - 6} L ${x3} ${botY}`);
+          cut.push(`M ${x3} ${botY} L ${x3 + 3} ${botY + crashH} H ${x4 - 3} L ${x4} ${botY}`);
+          cut.push(`M ${x4} ${botY} L ${x4 + 6} ${botY + crashH * 0.78} H ${x5 - 6} L ${x5} ${botY}`);
+          line(crease, x1, botY, x1 + crashH * 0.7, botY + crashH * 0.7);
+          line(crease, x3, botY, x3 + crashH * 0.7, botY + crashH * 0.7);
+
+          labels.push({ x: x1 + L / 2, y: topY + H / 2, text: 'FRONT (LBT)' });
+          labels.push({ x: x3 + L / 2, y: topY + H / 2, text: 'BACK (TUCK)' });
+          dims.push({ x1: x1, y1: botY + crashH, x2: x2, y2: botY + crashH, label: `L: ${fmtVal(L)}`, off: 20 });
+          dims.push({ x1: x5, y1: topY, x2: x5, y2: botY, label: `H: ${fmtVal(H)}`, off: 24 });
+          minX = 0; maxX = x5; minY = 0; maxY = botY + crashH;
+        } else if (state.boxType === 'double-wall-tuck') {
+          const innerW = Math.max(10, W - T * 2 - K);
+          const x0 = 0, x1 = G, x2 = x1 + L, x3 = x2 + W, x4 = x3 + L, x5 = x4 + W;
+          const topY = W + tuckH * 0.5;
+          const botY = topY + H;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, x5 - x0, H);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+          line(crease, x1, topY, x5, topY);
+          line(crease, x1, botY, x5, botY);
+
+          // Inner double-wall fold panels along side walls
+          line(crease, x2, topY + innerW, x3, topY + innerW);
+          line(crease, x2, botY - innerW, x3, botY - innerW);
+          line(crease, x4, topY + innerW, x5, topY + innerW);
+          line(crease, x4, botY - innerW, x5, botY - innerW);
+          line(perf, x2 + 3, topY + innerW * 0.5, x3 - 3, topY + innerW * 0.5);
+          line(perf, x4 + 3, topY + innerW * 0.5, x5 - 3, topY + innerW * 0.5);
+
+          line(cut, x3, topY, x3, topY - W);
+          line(cut, x4, topY, x4, topY - W);
+          line(crease, x3, topY - W, x4, topY - W);
+          cut.push(tuckPath(x3, topY - W, L, tuckH * 0.65, -1));
+
+          line(cut, x2, botY, x2, botY + dustH);
+          line(cut, x3, botY, x3, botY + dustH);
+          line(cut, x4, botY, x4, botY + dustH);
+          line(cut, x5, botY, x5, botY + dustH);
+
+          labels.push({ x: x1 + L / 2, y: topY + H / 2, text: 'DOUBLE-WALL FRONT' });
+          labels.push({ x: x2 + W / 2, y: topY + innerW * 0.5, text: 'INNER WALL' });
+          dims.push({ x1: x1, y1: botY + dustH, x2: x2, y2: botY + dustH, label: `L: ${fmtVal(L)}`, off: 20 });
+          dims.push({ x1: x5, y1: topY, x2: x5, y2: botY, label: `H: ${fmtVal(H)}`, off: 24 });
+          minX = 0; maxX = x5; minY = 0; maxY = botY + dustH;
+        } else if (state.boxType === 'display-lid') {
+          const wall = Math.max(14, H * 0.65);
+          const xL = wall * 1.5;
+          const yT = wall + W + wall * 0.6;
+
+          rect(cut, xL, yT, L, W);
+          rect(cut, 0, yT, xL, W);
+          rect(cut, xL + L, yT, xL, W);
+          rect(cut, xL, yT + W, L, wall);
+          rect(cut, xL, yT - wall, L, wall);
+          rect(cut, xL, yT - wall - W, L, W);
+          line(perf, xL + L * 0.15, yT, xL + L * 0.85, yT);
+
+          labels.push({ x: xL + L / 2, y: yT + W / 2, text: 'DISPLAY BASE' });
+          labels.push({ x: xL + L / 2, y: yT - wall - W / 2, text: 'DISPLAY LID (0421)' });
+          dims.push({ x1: xL, y1: yT + W + wall, x2: xL + L, y2: yT + W + wall, label: `L: ${fmtVal(L)}`, off: 20 });
+          dims.push({ x1: xL + L + xL, y1: yT, x2: xL + L + xL, y2: yT + W, label: `W: ${fmtVal(W)}`, off: 24 });
+          minX = 0; maxX = xL * 2 + L; minY = 0; maxY = yT + W + wall;
+        } else if (state.boxType === 'trapezoid') {
+          const topL = Math.max(14, L * 0.68);
+          const taperDX = (L - topL) / 2;
+          const x0 = 0, x1 = G + taperDX, x2 = x1 + topL, x3 = x2 + W, x4 = x3 + topL, x5 = x4 + W;
+          const topY = W + tuckH * 0.5;
+          const botY = topY + H;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          cut.push(`M ${x1} ${topY} L ${x1 - taperDX} ${botY} H ${x2 + taperDX} L ${x2} ${topY} Z`);
+          cut.push(`M ${x2} ${topY} L ${x2 + taperDX} ${botY} H ${x3 - taperDX} L ${x3} ${topY} Z`);
+          cut.push(`M ${x3} ${topY} L ${x3 - taperDX} ${botY} H ${x4 + taperDX} L ${x4} ${topY} Z`);
+          cut.push(`M ${x4} ${topY} L ${x4 + taperDX} ${botY} H ${x5 - taperDX} L ${x5} ${topY} Z`);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+          cut.push(tuckPath(x3, topY - tuckH * 0.6, topL, tuckH * 0.6, -1));
+          cut.push(tuckPath(x1 - taperDX, botY, L, tuckH * 0.55, +1));
+
+          labels.push({ x: x1 + topL / 2, y: topY + H / 2, text: 'TAPER FRONT' });
+          labels.push({ x: x3 + topL / 2, y: topY + H / 2, text: 'TAPER BACK' });
+          dims.push({ x1: x1 - taperDX, y1: botY + tuckH * 0.55, x2: x2 + taperDX, y2: botY + tuckH * 0.55, label: `L: ${fmtVal(L)}`, off: 20 });
+          minX = 0; maxX = x5 + taperDX; minY = 0; maxY = botY + tuckH * 0.55;
+        } else if (state.boxType === 'gable-handle') {
+          const gableH = Math.max(18, Math.min(W * 0.65, H * 0.55));
+          const x0 = 0, x1 = G, x2 = x1 + L, x3 = x2 + W, x4 = x3 + L, x5 = x4 + W;
+          const topY = gableH + 14;
+          const botY = topY + H;
+          const crashH = W * 0.52;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, x5 - x0, H);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+
+          // Gable arch roof panels & handle cutout
+          cut.push(`M ${x1} ${topY} Q ${x1 + L * 0.5} ${topY - gableH * 1.45} ${x2} ${topY}`);
+          cut.push(`M ${x3} ${topY} Q ${x3 + L * 0.5} ${topY - gableH * 1.45} ${x4} ${topY}`);
+          const handleW = Math.max(16, L * 0.34);
+          const hx1 = x1 + (L - handleW) / 2;
+          const hx2 = hx1 + handleW;
+          cut.push(`M ${hx1} ${topY - gableH * 0.45} H ${hx2} V ${topY - gableH * 0.25} H ${hx1} Z`);
+
+          // Bottom auto-lock tabs
+          cut.push(`M ${x1} ${botY} L ${x1 + 4} ${botY + crashH} H ${x5 - 4} L ${x5} ${botY}`);
+          line(crease, x1, botY, x5, botY);
+
+          labels.push({ x: x1 + L / 2, y: topY + H / 2, text: 'GABLE FRONT' });
+          labels.push({ x: x3 + L / 2, y: topY + H / 2, text: 'GABLE BACK' });
+          dims.push({ x1: x1, y1: botY + crashH, x2: x2, y2: botY + crashH, label: `L: ${fmtVal(L)}`, off: 20 });
+          dims.push({ x1: x5, y1: topY, x2: x5, y2: botY, label: `H: ${fmtVal(H)}`, off: 24 });
+          minX = 0; maxX = x5; minY = 0; maxY = botY + crashH;
+        } else if (state.boxType === 'hexagonal' || state.boxType === 'octagonal') {
+          const sides = state.boxType === 'hexagonal' ? 6 : 8;
+          const segW = Math.max(16, L / (sides / 2));
+          const flapD = Math.max(14, Math.min(W * 0.55, segW * 0.75));
+          const x0 = 0, x1 = G;
+          const topY = flapD + 12;
+          const botY = topY + H;
+          const totalStripW = x1 + sides * segW;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, totalStripW, H);
+          for (let i = 0; i <= sides; i++) {
+            const vx = x1 + i * segW;
+            line(crease, vx, topY, vx, botY);
+          }
+          for (let i = 0; i < sides; i++) {
+            const sx = x1 + i * segW;
+            rect(cut, sx, topY - flapD, segW, flapD);
+            rect(cut, sx, botY, segW, flapD);
+          }
+
+          labels.push({ x: x1 + segW * 1.5, y: topY + H / 2, text: state.boxType === 'hexagonal' ? 'HEXAGON (6)' : 'OCTAGON (8)' });
+          dims.push({ x1: x1, y1: botY + flapD, x2: x1 + segW * 3, y2: botY + flapD, label: `L: ${fmtVal(L)}`, off: 20 });
+          dims.push({ x1: totalStripW, y1: topY, x2: totalStripW, y2: botY, label: `H: ${fmtVal(H)}`, off: 24 });
+          minX = 0; maxX = totalStripW; minY = 0; maxY = botY + flapD;
+        } else if (state.boxType === 'triangular') {
+          const segW = Math.max(22, L);
+          const flapD = Math.max(14, Math.min(W * 0.55, segW * 0.55));
+          const x0 = 0, x1 = G;
+          const topY = flapD + 12;
+          const botY = topY + H;
+          const totalStripW = x1 + segW * 3;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, totalStripW, H);
+          [x1, x1 + segW, x1 + segW * 2, x1 + segW * 3].forEach((vx) => line(crease, vx, topY, vx, botY));
+          for (let i = 0; i < 3; i++) {
+            const sx = x1 + i * segW;
+            cut.push(`M ${sx} ${topY} L ${sx + segW * 0.5} ${topY - flapD} L ${sx + segW} ${topY}`);
+            cut.push(`M ${sx} ${botY} L ${sx + segW * 0.5} ${botY + flapD} L ${sx + segW} ${botY}`);
+          }
+
+          labels.push({ x: x1 + segW * 0.5, y: topY + H / 2, text: 'TRI FACE 1' });
+          labels.push({ x: x1 + segW * 1.5, y: topY + H / 2, text: 'TRI FACE 2' });
+          labels.push({ x: x1 + segW * 2.5, y: topY + H / 2, text: 'TRI FACE 3' });
+          dims.push({ x1: x1, y1: botY + flapD, x2: x1 + segW, y2: botY + flapD, label: `L: ${fmtVal(L)}`, off: 20 });
+          minX = 0; maxX = totalStripW; minY = 0; maxY = botY + flapD;
+        } else if (state.boxType === 'heart-gift') {
+          const x0 = 0, x1 = G, x2 = x1 + L, x3 = x2 + W, x4 = x3 + L, x5 = x4 + W;
+          const topY = W + tuckH * 0.5;
+          const botY = topY + H;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, x5 - x0, H);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+
+          // Scalloped gift heart-lobe top flap & bottom lock flap
+          const halfL = L / 2;
+          cut.push(`M ${x3} ${topY} C ${x3} ${topY - W * 0.85}, ${x3 + halfL * 0.85} ${topY - W * 0.85}, ${x3 + halfL} ${topY - W * 0.35} C ${x3 + halfL * 1.15} ${topY - W * 0.85}, ${x4} ${topY - W * 0.85}, ${x4} ${topY}`);
+          cut.push(`M ${x1} ${botY} C ${x1} ${botY + W * 0.85}, ${x1 + halfL * 0.85} ${botY + W * 0.85}, ${x1 + halfL} ${botY + W * 0.35} C ${x1 + halfL * 1.15} ${botY + W * 0.85}, ${x2} ${botY + W * 0.85}, ${x2} ${botY}`);
+          cut.push(`M ${x1 + L / 2 - notchR} ${topY} A ${notchR} ${notchR} 0 0 0 ${x1 + L / 2 + notchR} ${topY}`);
+
+          labels.push({ x: x1 + L / 2, y: topY + H / 2, text: 'GIFT FRONT' });
+          labels.push({ x: x3 + L / 2, y: topY + H / 2, text: 'GIFT BACK' });
+          dims.push({ x1: x1, y1: botY + W * 0.75, x2: x2, y2: botY + W * 0.75, label: `L: ${fmtVal(L)}`, off: 20 });
+          minX = 0; maxX = x5; minY = 0; maxY = botY + W * 0.75;
+        } else if (state.boxType === 'slide-tab-tuck') {
+          const tabW = Math.max(12, Math.min(28, W * 0.28));
+          const x0 = 0, x1 = G, x2 = x1 + L, x3 = x2 + W, x4 = x3 + L, x5 = x4 + W;
+          const topY = W + tuckH * 0.5;
+          const botY = topY + H;
+
+          glueRects.push({ x: x0, y: topY, w: G, h: H });
+          rect(cut, x0, topY, x5 - x0, H);
+          [x1, x2, x3, x4].forEach((vx) => line(crease, vx, topY, vx, botY));
+
+          // Slide-tab locking ear on right side wall
+          const earY1 = topY + H * 0.22;
+          const earY2 = topY + H * 0.78;
+          cut.push(`M ${x5} ${earY1} L ${x5 + tabW} ${earY1 + 5} V ${earY2 - 5} L ${x5} ${earY2}`);
+          line(crease, x5, earY1, x5, earY2);
+
+          cut.push(tuckPath(x3, topY - W, L, tuckH * 0.65, -1));
+          cut.push(tuckPath(x1, botY + W, L, tuckH * 0.65, +1));
+          line(cut, x2, topY - dustH, x3, topY - dustH);
+          line(cut, x2, botY + dustH, x3, botY + dustH);
+
+          labels.push({ x: x1 + L / 2, y: topY + H / 2, text: 'TAB-LOCK FRONT' });
+          labels.push({ x: x5 + tabW * 0.5, y: topY + H / 2, text: 'TAB' });
+          dims.push({ x1: x1, y1: botY + W + tuckH * 0.65, x2: x2, y2: botY + W + tuckH * 0.65, label: `L: ${fmtVal(L)}`, off: 20 });
+          minX = 0; maxX = x5 + tabW; minY = 0; maxY = botY + W + tuckH * 0.65;
+        }
+<!-- ... existing code ... -->
+        // RTE, STE, AUTO-LOCK 0713, SNAP-LOCK 1-2-3, LOCK-BOTTOM TUCK, DOUBLE-WALL TUCK, DISPLAY LID, TRAPEZOID, GABLE, HEX, OCT, TRI, HEART, SLIDE-TAB
+        const isTaper = state.boxType === 'trapezoid';
+        const isGable = state.boxType === 'gable-handle';
+        const isHex = state.boxType === 'hexagonal';
+        const isOct = state.boxType === 'octagonal';
+        const isTri = state.boxType === 'triangular';
+        const isHeart = state.boxType === 'heart-gift';
+        const isSlideTab = state.boxType === 'slide-tab-tuck';
+        const isDisplayLid = state.boxType === 'display-lid';
+        const isDoubleWall = state.boxType === 'double-wall-tuck';
+
+        const panelCls = isGable ? 'board-gable' : isHeart ? 'board-heart' : '';
+        const front = makeBoard({
+          w: pL, h: pH, tPx, bg, edgeColor, flute,
+          cls: panelCls, label: state.boxType.toUpperCase(),
+          thumbNotch: !isGable, lockSlot: isSlideTab
+        });
+        front.style.left = `${-pL / 2}px`;
+        front.style.top = `${-pH / 2}px`;
+        front.style.transform = `translateZ(${(wallA / 90) * pW / 2}px)`;
+        if (isTaper) {
+          front.style.clipPath = 'polygon(14% 0%, 86% 0%, 100% 100%, 0% 100%)';
+        }
+
+        const sideW = isTri ? pL : isHex ? Math.max(20, pL * 0.65) : isOct ? Math.max(18, pL * 0.52) : pW;
+        const right = makeBoard({ w: sideW, h: pH, tPx, bg, edgeColor, flute, cls: panelCls, label: 'SIDE R' });
+        right.style.left = `${pL}px`; right.style.top = '0';
+        right.style.transformOrigin = 'left center';
+        right.style.transform = `rotateY(${wallA}deg)`;
+
+        const back = makeBoard({ w: pL, h: pH, tPx, bg, edgeColor, flute, cls: panelCls, label: 'BACK' });
+        back.style.left = `${sideW}px`; back.style.top = '0';
+        back.style.transformOrigin = 'left center';
+        back.style.transform = `rotateY(${wallA}deg)`;
+        if (isTaper) {
+          back.style.clipPath = 'polygon(14% 0%, 86% 0%, 100% 100%, 0% 100%)';
+        }
+
+        const left = makeBoard({ w: sideW, h: pH, tPx, bg, edgeColor, flute, cls: panelCls, label: 'SIDE L' });
+        left.style.left = `${-sideW}px`; left.style.top = '0';
+        left.style.transformOrigin = 'right center';
+        left.style.transform = `rotateY(${-wallA}deg)`;
+
+        if (isSlideTab) {
+          const slideTab = makeBoard({
+            w: Math.max(10, sideW * 0.42), h: pH * 0.55, tPx, bg, edgeColor, flute,
+            cls: 'board-tablock', label: 'TAB-LOCK'
+          });
+          slideTab.style.left = `${sideW}px`;
+          slideTab.style.top = `${pH * 0.225}px`;
+          slideTab.style.transformOrigin = 'left center';
+          slideTab.style.transform = `rotateY(${lAngle}deg)`;
+          right.appendChild(slideTab);
+        }
+
+        if (isDoubleWall) {
+          const innerFold = makeBoard({
+            w: pL - 4, h: Math.max(10, pW * 0.45), tPx, bg, edgeColor, flute,
+            cls: 'board-crease', label: 'INNER WALL'
+          });
+          innerFold.style.left = '2px'; innerFold.style.top = '0';
+          innerFold.style.transformOrigin = 'top center';
+          innerFold.style.transform = `rotateX(${-lAngle}deg)`;
+          front.appendChild(innerFold);
+        }
+
+        const glueTab = makeBoard({ w: pGlue, h: pH, tPx, bg, edgeColor, flute, cls: 'board-glue', label: 'GLUE' });
+        glueTab.style.left = `${-pGlue}px`; glueTab.style.top = '0';
+        glueTab.style.transformOrigin = 'right center';
+        glueTab.style.transform = `rotateY(${-wallA}deg)`;
+        left.appendChild(glueTab);
+
+        const topLid = makeBoard({
+          w: pL, h: pW, tPx, bg, edgeColor, flute,
+          cls: isHeart ? 'board-heart board-lid' : isDisplayLid ? 'board-lid' : 'board-crease',
+          label: isDisplayLid ? 'DISPLAY LID' : 'TOP LID'
+        });
+        topLid.style.left = '0'; topLid.style.top = `${-pW}px`;
+        topLid.style.transformOrigin = 'bottom center';
+        topLid.style.transform = `rotateX(${-fAngle}deg)`;
+
+        const topTongue = makeBoard({
+          w: pL - 6, h: pTongue, tPx, bg, edgeColor, flute,
+          cls: isHeart ? 'board-heart' : 'board-tongue-top', label: 'TUCK LOCK'
+        });
+        topTongue.style.left = '3px'; topTongue.style.top = `${-pTongue}px`;
+        topTongue.style.transformOrigin = 'bottom center';
+        topTongue.style.transform = `rotateX(${-lAngle}deg)`;
+        topLid.appendChild(topTongue);
+        back.appendChild(topLid);
+
+        [left, right].forEach((sidePanel, idx) => {
+          const dTop = makeBoard({
+            w: sideW - 4, h: isGable ? Math.max(12, pW * 0.48) : pDust, tPx, bg, edgeColor, flute,
+            cls: isGable ? 'board-gable board-crease' : 'board-crease',
+            label: isGable ? 'GABLE' : idx === 0 ? 'DUST L' : 'DUST R'
+          });
+          dTop.style.left = '2px';
+          dTop.style.top = `${-(isGable ? Math.max(12, pW * 0.48) : pDust)}px`;
+          dTop.style.transformOrigin = 'bottom center';
+          dTop.style.transform = `rotateX(${-Math.min(90, flapA * 1.1) * flapSign}deg)`;
+          sidePanel.appendChild(dTop);
+        });
+
+        if (state.boxType === 'auto-lock' || state.boxType === 'lock-bottom-tuck' || isGable) {
+          const crashH = Math.max(14, pW * 0.58);
+          const fCrash = makeBoard({ w: pL, h: crashH, tPx, bg, edgeColor, flute, cls: 'board-glue', label: 'AUTO-LOCK F' });
+          fCrash.style.left = '0'; fCrash.style.top = `${pH}px`;
+          fCrash.style.transformOrigin = 'top center';
+          fCrash.style.transform = `rotateX(${lAngle}deg)`;
+
+          const bCrash = makeBoard({ w: pL, h: crashH, tPx, bg, edgeColor, flute, cls: 'board-glue', label: 'AUTO-LOCK B' });
+          bCrash.style.left = '0'; bCrash.style.top = `${pH}px`;
+          bCrash.style.transformOrigin = 'top center';
+          bCrash.style.transform = `rotateX(${lAngle}deg) translateZ(${tPx * 1.5}px)`;
+
+          front.appendChild(fCrash);
+          back.appendChild(bCrash);
+        } else if (state.boxType === 'snap-lock') {
+          const snapH = Math.max(14, pW * 0.56);
+          const fSnap = makeBoard({ w: pL, h: snapH, tPx, bg, edgeColor, flute, cls: 'board-crease', label: '1-2-3 SLOT', lockSlot: true });
+          fSnap.style.left = '0'; fSnap.style.top = `${pH}px`;
+          fSnap.style.transformOrigin = 'top center';
+          fSnap.style.transform = `rotateX(${lAngle}deg)`;
+
+          const bSnapTongue = makeBoard({ w: pL * 0.72, h: snapH * 0.88, tPx, bg, edgeColor, flute, cls: 'board-tongue', label: 'SNAP TONGUE' });
+          bSnapTongue.style.left = `${pL * 0.14}px`; bSnapTongue.style.top = `${pH}px`;
+          bSnapTongue.style.transformOrigin = 'top center';
+          bSnapTongue.style.transform = `rotateX(${lAngle}deg) translateZ(${tPx * 1.4}px)`;
+
+          front.appendChild(fSnap);
+          back.appendChild(bSnapTongue);
+        } else {
+          const botParent = state.boxType === 'rte' ? front : back;
+          const botFlap = makeBoard({
+            w: pL, h: pW, tPx, bg, edgeColor, flute,
+            cls: isHeart ? 'board-heart board-crease' : 'board-crease', label: 'BOTTOM FLAP'
+          });
+          botFlap.style.left = '0'; botFlap.style.top = `${pH}px`;
+          botFlap.style.transformOrigin = 'top center';
+          botFlap.style.transform = `rotateX(${fAngle}deg)`;
+
+          const botTongue = makeBoard({ w: pL - 6, h: pTongue, tPx, bg, edgeColor, flute, cls: 'board-tongue', label: 'BOTTOM TUCK' });
+          botTongue.style.left = '3px'; botTongue.style.top = `${pW}px`;
+          botTongue.style.transformOrigin = 'top center';
+          botTongue.style.transform = `rotateX(${lAngle}deg)`;
+
+          botFlap.appendChild(botTongue);
+          botParent.appendChild(botFlap);
+
+          [left, right].forEach((sidePanel) => {
+            const dBot = makeBoard({ w: sideW - 4, h: pDust, tPx, bg, edgeColor, flute, cls: 'board-crease' });
+            dBot.style.left = '2px'; dBot.style.top = `${pH}px`;
+            dBot.style.transformOrigin = 'top center';
+            dBot.style.transform = `rotateX(${Math.min(90, flapA * 1.1) * flapSign}deg)`;
+            sidePanel.appendChild(dBot);
+          });
+        }
+
+        right.appendChild(back);
+        front.append(right, left);
+        pivot3d.appendChild(front);
+        apply3DCamera();
+      }
+<!-- ... existing code ... -->
+        // Category filters & 18 template cards
+        document.querySelectorAll('.cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.boxCat = btn.dataset.cat;
+            document.querySelectorAll('.cat-btn').forEach((b) => {
+              const active = b.dataset.cat === state.boxCat;
+              b.classList.toggle('bg-cad-accent', active);
+              b.classList.toggle('text-zinc-950', active);
+              b.classList.toggle('bg-cad-input', !active);
+              b.classList.toggle('text-cad-secondary', !active);
+              b.classList.toggle('border', !active);
+              b.classList.toggle('border-cad-border', !active);
+            });
+            buildBoxCardsGrid();
+          });
+        });
+
+        buildBoxCardsGrid();
+<!-- ... existing code ... -->
+      initEvents();
+      syncBoxCards();
+      syncViewModeUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
